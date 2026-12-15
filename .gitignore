@@ -1,0 +1,11 @@
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Local tool output
+node_modules/
+.wrangler/
+.vercel/
+.DS_Store
+Thumbs.db

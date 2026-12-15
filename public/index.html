@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>APK Download Host</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, Segoe UI, Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at top, #1e3a5f 0, #0d1422 48%, #080b12 100%); color: #f3f6fc; }
+    main { width: min(760px, 100%); border: 1px solid #35445c; background: rgba(12, 19, 32, .92); border-radius: 24px; padding: clamp(24px, 5vw, 48px); box-shadow: 0 24px 80px #0008; }
+    .tag { display: inline-block; padding: 6px 10px; border: 1px solid #395573; border-radius: 999px; color: #a9d4ff; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 18px 0 10px; font-size: clamp(30px, 6vw, 46px); line-height: 1.08; }
+    p { line-height: 1.6; color: #b9c5d7; }
+    .status { margin: 24px 0; border: 1px solid #34445b; border-radius: 14px; padding: 16px; background: #121d2d; }
+    .status strong { display: block; margin-bottom: 5px; color: #fff; }
+    .status.ready { border-color: #2e8066; }
+    .status.missing { border-color: #986d2c; }
+    a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; background: #72e0b2; color: #07160f; border-radius: 12px; font-weight: 750; text-decoration: none; }
+    a.button.disabled { opacity: .45; pointer-events: none; }
+    .meta { margin-top: 20px; font-size: 13px; color: #8293aa; overflow-wrap: anywhere; }
+    code { color: #d6e5fb; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">Static download endpoint</span>
+    <h1>APK Download Host</h1>
+    <p>This project serves the APK file as a public static asset. Cloudflare Workers Builds deploys this repository for build-log testing, while Vercel provides the public APK download URL used by the Android Studio test.</p>
+    <div id="status" class="status missing" role="status" aria-live="polite">
+      <strong>Checking APK…</strong>
+      <span>Please wait while the host checks for <code>/app-release.apk</code>.</span>
+    </div>
+    <p><a id="download" class="button disabled" href="/app-release.apk" download>Download APK</a></p>
+    <div class="meta" id="details">Expected file: <code>public/app-release.apk</code></div>
+    <div class="meta">Do not upload signing keystores, API tokens, or environment files to this repository.</div>
+  </main>
+  <script>
+    (async () => {
+      const status = document.getElementById('status');
+      const download = document.getElementById('download');
+      const details = document.getElementById('details');
+      try {
+        const response = await fetch('/app-release.apk', { method: 'HEAD', cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const rawSize = response.headers.get('content-length');
+        const size = rawSize ? `${(Number(rawSize) / 1048576).toFixed(2)} MiB (${rawSize} bytes)` : 'size not supplied by host';
+        status.className = 'status ready';
+        status.innerHTML = '<strong>APK file is available</strong><span>The host returned a successful response for app-release.apk.</span>';
+        download.classList.remove('disabled');
+        details.textContent = `File size: ${size} · URL: ${location.origin}/app-release.apk`;
+      } catch (error) {
+        status.className = 'status missing';
+        status.innerHTML = '<strong>APK file not found yet</strong><span>Upload a real APK to public/app-release.apk and redeploy this repository.</span>';
+        details.textContent = `Check: ${location.origin}/app-release.apk · ${error.message}`;
+      }
+    })();
+  </script>
+</body>
+</html>
