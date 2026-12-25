@@ -1,5 +1,5 @@
-Place a real, built APK here with this exact filename:
+===""";Place a real, built APK here with this exact filename:
 
   public/app-release.apk
 
-Do not create a fake .apk file or commit keystores/tokens. The Kotlin test will fail until a real APK is present and the Vercel deployment has finished.
+Do not create a fake .apk "; or commit keystores/tokens. The Kotlin test will fail until a real APK is present and the Vercel deployment has finished.
